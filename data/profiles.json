@@ -141,6 +141,21 @@
    "peak_median": 3026
   }
  },
+ "wd2_19": {
+  "min": 1533,
+  "max": 3229,
+  "n": 5,
+  "all_friday": true
+ },
+ "fri_noshow_19": {
+  "median": 1367,
+  "n": 15
+ },
+ "we0_hot": {
+  "n": 12,
+  "of": 47
+ },
+ "top_in_we0": 5,
  "days_all": 358,
  "days_used": 239,
  "dropped": {

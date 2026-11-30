@@ -110,8 +110,19 @@ def build_profiles():
     top = sorted(S, key=lambda x: -x["peak"])[:10]
     wk = [x for x in S if not x["weekend"]]
     we = [x for x in S if x["weekend"]]
+    h19 = lambda x: x["by_h"].get(19)
+    wd2_19 = sorted(h19(x) for x in groups["wd2"] if h19(x) is not None)
+    fri0 = [h19(x) for x in groups["wd0"] if dt.date.fromisoformat(x["date"]).weekday() == 4 and h19(x) is not None]
+    base_we = prof["we0"]["curve"]
+    hot_we0 = sum(1 for x in groups["we0"]
+                  if any(level(x["by_h"].get(h), b) == 2 for h, b in zip(HOURS, base_we)))
     out = {
         "hours": HOURS, "types": prof,
+        "wd2_19": {"min": round(wd2_19[0]), "max": round(wd2_19[-1]), "n": len(wd2_19),
+                   "all_friday": all(dt.date.fromisoformat(x["date"]).weekday() == 4 for x in groups["wd2"])},
+        "fri_noshow_19": {"median": round(st.median(fri0)), "n": len(fri0)},
+        "we0_hot": {"n": hot_we0, "of": len(groups["we0"])},
+        "top_in_we0": sum(1 for x in top if x["type"] == "we0"),
         "days_all": n_all, "days_used": len(S), "dropped": dict(dropped),
         "backtest": {
             "n": len(err_model),
@@ -185,8 +196,10 @@ def build_calendar(prof, today):
         lv = [level(c, b) for c, b in zip(cur, base)]
         busy = [h for h, x in zip(HOURS, lv) if x]
         hot = [h for h, x in zip(HOURS, lv) if x == 2]
+        big_hall = any(venue_size(e["plc"]) >= 10000 for e in shows)
         days.append({
             "date": iso, "type": t, "aud": aud, "holiday": HOLIDAYS.get(iso, ""),
+            "watch": bool(weekend and not max(lv) and big_hall),
             "level": max(lv), "busy": [busy[0], busy[-1] + 1] if busy else None,
             "hot": [hot[0], hot[-1] + 1] if hot else None, "lv": lv,
             "peak": max(c for c in cur if c is not None),
@@ -199,25 +212,51 @@ def build_calendar(prof, today):
 
 # ---------- 캘린더 파일 ----------
 
+def fold(line: str) -> str:
+    """RFC 5545: 75옥텟을 넘는 줄은 접는다."""
+    out, cur = [], b""
+    for ch in line:
+        e = ch.encode("utf-8")
+        if len(cur) + len(e) > (75 if not out else 74):
+            out.append(cur.decode("utf-8"))
+            cur = b""
+        cur += e
+    out.append(cur.decode("utf-8"))
+    return "\r\n ".join(out)
+
+
+VTIMEZONE = ["BEGIN:VTIMEZONE", "TZID:Asia/Seoul", "BEGIN:STANDARD", "DTSTART:19700101T000000",
+             "TZOFFSETFROM:+0900", "TZOFFSETTO:+0900", "TZNAME:KST", "END:STANDARD", "END:VTIMEZONE"]
+
+
+def esc_text(s: str) -> str:
+    return s.replace("\\", "").replace(",", "\\,").replace(";", "\\;").replace("\n", " ")
+
+
 def ics(days, stamp):
     L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//olpark-calendar//KO", "CALSCALE:GREGORIAN",
          "X-WR-CALNAME:올림픽공원 붐비는 날", "X-WR-TIMEZONE:Asia/Seoul",
-         "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"]
+         "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"] + VTIMEZONE
     for x in days:
-        if not x["level"]:
+        if not x["level"] and not x["watch"]:
             continue
-        a, b = x["busy"]
         d = x["date"].replace("-", "")
-        d2 = d if b < 24 else (dt.date.fromisoformat(x["date"]) + dt.timedelta(days=1)).strftime("%Y%m%d")
-        word = "매우 붐빔" if x["level"] == 2 else "붐빔"
         names = " / ".join(f'{s["title"]}({s["plc"]})' for s in x["shows"][:3])
-        desc = f'2025년 같은 유형의 날 기준으로 평소보다 주차 대수가 20% 넘게 많은 시간대입니다. 공연: {names}'
-        desc = desc.replace("\\", "").replace(",", "\\,").replace(";", "\\;")
+        if x["level"]:
+            a, b = x["busy"]
+            summary = f"올림픽공원 주차 붐빔 {a}~{b}시" + (f" ({x['hot'][0]}~{x['hot'][1]}시 매우 붐빔)" if x["hot"] else "")
+            desc = ("2025년 같은 유형의 날 기준으로 평소 그 시각보다 주차 대수가 20% 넘게 많은 시간대입니다. "
+                    + ("매우 붐빔 시간에는 대중교통을 권합니다. " if x["hot"] else "여유 있게 출발하세요. ") + f"공연: {names}")
+        else:
+            a, b = 13, 18
+            summary = "올림픽공원 큰 공연 있는 주말 — 오후에 붐빌 수 있음"
+            desc = f"예상은 보통 주말 수준이지만 큰 공연장 공연이 있습니다. 2025년에는 이런 주말 가운데 일부가 매우 붐볐습니다. 공연: {names}"
+        d2 = d if b < 24 else (dt.date.fromisoformat(x["date"]) + dt.timedelta(days=1)).strftime("%Y%m%d")
         L += ["BEGIN:VEVENT", f"UID:olpark-{d}@olpark-calendar", f"DTSTAMP:{stamp}",
               f"DTSTART;TZID=Asia/Seoul:{d}T{a:02d}0000", f"DTEND;TZID=Asia/Seoul:{d2}T{b % 24:02d}0000",
-              f"SUMMARY:올림픽공원 주차 붐빔 {a}~{b}시" + (f" ({x['hot'][0]}~{x['hot'][1]}시 매우 붐빔)" if x["hot"] else ""), f"DESCRIPTION:{desc}", "TRANSP:TRANSPARENT", "END:VEVENT"]
+              f"SUMMARY:{esc_text(summary)}", f"DESCRIPTION:{esc_text(desc)}", "TRANSP:TRANSPARENT", "END:VEVENT"]
     L.append("END:VCALENDAR")
-    return "\r\n".join(L) + "\r\n"
+    return "\r\n".join(fold(x) for x in L) + "\r\n"
 
 
 def main():
