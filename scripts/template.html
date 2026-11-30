@@ -93,8 +93,9 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
 <div class="card" id="detail"></div>
 
 <h2>내 시간에 겹치는 날만 보기</h2>
-<p class="sub">강좌나 운동하러 가는 요일과 시간을 고르면, 그 시간에 주차장이 붐비는 날만 추립니다.</p>
+<p class="sub">올림픽수영장 강좌를 고르거나 요일과 시간을 직접 고르면, 그 시간에 주차장이 붐비는 날만 추립니다.</p>
 <div class="card">
+  <div class="row"><select id="course" aria-label="올림픽수영장 강좌" style="max-width:100%"></select></div>
   <div class="row"><div class="chips" id="dows"></div></div>
   <div class="row">
     <select id="from" aria-label="시작 시각"></select><span>부터</span>
@@ -102,6 +103,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
     <button class="btn" id="mine" type="button">겹치는 날 캘린더 파일 받기</button>
   </div>
   <ul class="plain" id="hits"></ul>
+  <p class="small" id="courseNote"></p>
 </div>
 
 <h2>캘린더에 구독해 두기</h2>
@@ -138,7 +140,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
 <div class="card"><ul id="limits" style="margin:0;padding-left:20px"></ul></div>
 
 <footer class="small">
-  <p>자료: 한국체육산업개발(주) 「올림픽공원 2025 차량입출차, 공연, 날씨정보 등 연계 데이터」(문화공공데이터광장 오픈API) · 「올림픽공원 공연정보」(올림픽공원 홈페이지 일정안내). 한국체육산업개발(주) 2026년도 공공데이터 활용 경진대회 출품작이며 기관이 운영하는 서비스가 아닙니다.</p>
+  <p>자료: 한국체육산업개발(주) 「올림픽공원 2025 차량입출차, 공연, 날씨정보 등 연계 데이터」(문화공공데이터광장 오픈API) · 「올림픽공원 공연정보」(올림픽공원 홈페이지 일정안내) · 「올림픽수영장 강좌정보」(공공데이터포털 파일데이터). 한국체육산업개발(주) 2026년도 공공데이터 활용 경진대회 출품작이며 기관이 운영하는 서비스가 아닙니다.</p>
   <p>오늘 지금의 상황은 기관의 <a href="https://www.ksponco.or.kr/online/main/prediction.do">실시간 방문객 예측 서비스</a>에서 볼 수 있습니다. <span id="built"></span></p>
 </footer>
 </main>
@@ -159,6 +161,8 @@ const md=iso=>{const d=dt(iso);return `${d.getMonth()+1}/${d.getDate()}(${DOW[do
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const band=x=>x.busy?`${x.busy[0]}~${x.busy[1]}시`:'';
 const isWe=x=>x.type[1]==='e';
+const hr=s=>+s.slice(0,2)+(+s.slice(3))/60;
+const hitCourses=x=>{const hs=H.filter((h,i)=>x.lv[i]); return D.courses.courses.filter(c=>c.days.includes(dow(x.date))&&hs.some(h=>hr(c.start)<h+1&&hr(c.end)>h))};
 const baseOf=x=>P[isWe(x)?'we0':'wd0'].curve;
 const quiet=x=>{ // 7~22시 가운데 평소 수준인 시간
   const ok=H.filter((h,i)=>!x.lv[i]&&h>=7&&h<=21); if(!x.level||!ok.length) return '';
@@ -221,6 +225,7 @@ function detail(i){
     <p class="big">${headline(x)}</p>
     ${x.level?`<p>평소 수준인 시간: <b>${quiet(x)||'없음'}</b>${hotLine(x)} · 가장 찰 때 약 ${fmt(x.peak)}대</p>`:''}
     ${chart([{n:isWe(x)?'보통 주말':'평소 평일',v:base,c:'base',dash:1},{n:'이 날 예상',v:cur,c:x.level===2?'red':x.level?'amber':'green',w:2.8}],{shade:x.lv,label:md(x.date)+' 시간대별 예상 주차 대수'})}
+    ${x.level&&!x.holiday?(()=>{const L=hitCourses(x);return L.length?`<p class="small">이 날 붐비는 시간에 걸치는 올림픽수영장 강좌는 ${L.length}개, 정원 합계 ${fmt(L.reduce((s,c)=>s+c.cap,0))}명입니다.</p>`:''})():''}
     <h3 style="margin-top:12px">이 날 공연 ${x.shows.length}건 · 예상 관객 약 ${fmt(x.aud)}명</h3>
     <ul class="plain">${x.shows.map(s=>`<li><b>${esc(s.title)}</b><span class="small">${esc(s.plc)}${s.tm?' · '+esc(s.tm):''}</span></li>`).join('')||'<li class="sub">등록된 공연이 없습니다</li>'}</ul>`;
 }
@@ -238,7 +243,19 @@ function mine(){
   const draw=()=>{const r=hits();
     $('hits').innerHTML=r.length?r.map(({x,lv})=>`<li><b>${md(x.date)}</b><span class="tag l${lv}">${LV[lv]}</span><span class="small">${esc(x.shows[0]?x.shows[0].title:'')} · 평소 수준인 시간 ${quiet(x)||'없음'}</span></li>`).join('')
       :'<li class="sub">고른 시간에 겹치는 날이 없습니다</li>'};
-  ['dows','from','to'].forEach(id=>$(id).addEventListener('change',draw)); draw();
+  ['dows','from','to'].forEach(id=>$(id).addEventListener('change',draw));
+  const C=D.courses.courses, kinds=[...new Set(C.map(c=>c.kind))];
+  $('course').innerHTML=`<option value="">올림픽수영장 ${+D.courses.month.slice(5)}월 강좌에서 고르기 (${C.length}개)</option>`+kinds.map(k=>`<optgroup label="${esc(k)}">${
+    C.map((c,i)=>c.kind===k?`<option value="${i}">${esc(c.name)} · ${c.days.map(d=>DOW[d]).join('')} ${c.start}~${c.end}</option>`:'').join('')}</optgroup>`).join('');
+  $('course').addEventListener('change',()=>{
+    const c=C[$('course').value]; if(!c) return;
+    document.querySelectorAll('#dows input').forEach(i=>{i.checked=c.days.includes(+i.value)});
+    const a=Math.max(H[0],Math.floor(hr(c.start))), b=Math.min(24,Math.ceil(hr(c.end)));
+    $('from').value=a; $('to').value=Math.max(b,a+1); draw();
+  });
+  const ev=C.filter(c=>c.days.length&&hr(c.start)<21&&hr(c.end)>18);
+  $('courseNote').textContent=`올림픽수영장 ${+D.courses.month.slice(5)}월 강좌 ${C.length}개 가운데 평일 저녁 6~9시에 걸치는 강좌는 ${ev.length}개, 정원을 합치면 ${fmt(ev.reduce((s,c)=>s+c.cap,0))}명입니다. 정원이지 실제 수강 인원은 아닙니다. 강좌를 고르면 요일과 시간이 자동으로 들어갑니다.`;
+  draw();
   $('mine').addEventListener('click',()=>{
     const r=hits(); if(!r.length) return;
     const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';

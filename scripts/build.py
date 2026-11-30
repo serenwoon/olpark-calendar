@@ -229,7 +229,9 @@ def main():
     days = build_calendar(prof, now.date())
     pick = [["KSPO DOME", 10500], ["티켓링크 라이브 아레나(핸드볼경기장)", 5000], ["올림픽홀", 2700],
             ["우리금융아트홀", 1000], ["88잔디마당 · 옥외", 10000]]
+    import courses as courses_mod
     data = {"built": now.strftime("%Y-%m-%d %H:%M"), "today": now.date().isoformat(), "venues": pick,
+            "courses": courses_mod.load(now.date()),
             "types": TYPES, "profiles": prof, "days": days}
     DOCS.mkdir(exist_ok=True)
     (DOCS / "calendar.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
