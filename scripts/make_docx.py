@@ -40,10 +40,10 @@ COMPACT = False  # 요약서는 한 장에 들어가야 해서 조금 촘촘하�
 def para(doc, text="", size=10.5, bold=False, indent=0, before=0, after=3):
     p = doc.add_paragraph()
     if COMPACT:
-        size, before, after = (10 if size == 10.5 else size - 1), before * 0.5, min(after, 2)
+        size, before, after = (9.5 if size == 10.5 else size - 1), before * 0.5, min(after, 1.5)
     p.paragraph_format.space_before = Pt(before)
     p.paragraph_format.space_after = Pt(after)
-    p.paragraph_format.line_spacing = 1.12 if COMPACT else 1.25
+    p.paragraph_format.line_spacing = 1.08 if COMPACT else 1.25
     if indent:
         p.paragraph_format.left_indent = Cm(indent)
     add_inline(p, text, size, bold)
