@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>올림픽공원 붐비는 날 달력</title>
+<meta name="description" content="공연을 보러 가지 않는 날, 올림픽공원 주차장이 언제 붐비는지 달력으로 알려 드립니다.">
+<style>
+:root{
+  --bg:#f6f4ee;--card:#fffdf8;--ink:#1f2a24;--sub:#5d6a62;--line:#ddd8cb;
+  --green:#2f6b4f;--green-bg:#e3efe6;--amber:#9a5f06;--amber-bg:#fbe9c6;--red:#b3361f;--red-bg:#f8d5cc;
+  --base:#9aa39c;--focus:#2f6b4f;--on-btn:#fff;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141a17;--card:#1c2420;--ink:#e9eee9;--sub:#a3b0a8;--line:#33403a;
+  --green:#7fc5a0;--green-bg:#213a2e;--amber:#f0b24a;--amber-bg:#4a3511;--red:#ff8d75;--red-bg:#532118;
+  --base:#6d7a72;--focus:#7fc5a0;--on-btn:#10201a;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:920px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(25px,5vw,38px);line-height:1.25;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:21px;margin:44px 0 6px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}
+.sub{color:var(--sub)}
+.small{font-size:13.5px;color:var(--sub)}
+a{color:var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.answer{margin-top:20px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:720px){.answer{grid-template-columns:1fr 1fr}}
+.big{font-size:25px;font-weight:700;line-height:1.3;margin:2px 0 4px}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.l0{background:var(--green-bg);color:var(--green)}
+.l1{background:var(--amber-bg);color:var(--amber)}
+.l2{background:var(--red-bg);color:var(--red)}
+ul.plain{list-style:none;padding:0;margin:6px 0 0}
+ul.plain li{padding:7px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+ul.plain li:first-child{border-top:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.dow{font-size:12.5px;color:var(--sub);text-align:center;padding:2px 0}
+.cell{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:5px 6px;min-height:56px;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:0}
+.cell:hover,.cell:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.cell .d{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .t{font-size:11px;line-height:1.25}
+.cell.l1{background:var(--amber-bg);border-color:transparent}
+.cell.l2{background:var(--red-bg);border-color:transparent}
+.cell.l1 .t{color:var(--amber)}.cell.l2 .t{color:var(--red)}
+.cell.past{opacity:.45}
+.cell.today{box-shadow:inset 0 0 0 2px var(--focus)}
+.cell.sel{outline:2px solid var(--focus);outline-offset:1px}
+.month{grid-column:1/-1;font-weight:700;margin:12px 0 0;font-size:15px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+#detail{margin-top:14px}
+svg{display:block;width:100%;height:auto}
+.axis{font-size:11px;fill:var(--sub)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;background:var(--card);font-size:14px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label:has(input:checked){background:var(--green-bg);border-color:var(--green);color:var(--green);font-weight:700}
+.chips label:has(input:focus-visible){outline:2px solid var(--focus)}
+select,.btn{font:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 12px;background:var(--card);color:var(--ink)}
+.btn{cursor:pointer;background:var(--green);color:var(--on-btn);border-color:var(--green);text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--green)}
+.grid2{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:6px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;border-top:0}
+td.r,th.r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<main>
+<p class="small">올림픽공원 · 공연 안 보는 사람을 위한 주차 달력</p>
+<h1>공연 보러 가는 게 아닌데,<br>오늘 올림픽공원에 차 가져가도 될까</h1>
+<p class="sub">수영 · 테니스 · 산책하러 가는 날이 공연과 겹치면 주차장이 평소와 다릅니다. 2025년 한 해의 시간대별 주차 대수와 공연 기록으로 「평소보다 붐비는 날과 시간」을 미리 표시했습니다.</p>
+
+<section class="answer">
+  <div class="card" id="todayCard"></div>
+  <div class="card" id="weekCard"></div>
+</section>
+
+<h2>붐비는 날 달력</h2>
+<p class="sub">날짜를 누르면 시간대별 예상과 그날 공연이 나옵니다.</p>
+<div class="legend">
+  <span class="tag l0">평소와 같음</span><span class="tag l1">붐빔 · 평소보다 20% 넘게</span><span class="tag l2">매우 붐빔 · 2,500대 넘게</span>
+</div>
+<div class="cal" id="cal"></div>
+<div class="card" id="detail"></div>
+
+<h2>내 시간에 겹치는 날만 보기</h2>
+<p class="sub">강좌나 운동하러 가는 요일과 시간을 고르면, 그 시간에 주차장이 붐비는 날만 추립니다.</p>
+<div class="card">
+  <div class="row"><div class="chips" id="dows"></div></div>
+  <div class="row">
+    <select id="from" aria-label="시작 시각"></select><span>부터</span>
+    <select id="to" aria-label="끝 시각"></select><span>까지</span>
+    <button class="btn" id="mine" type="button">겹치는 날 캘린더 파일 받기</button>
+  </div>
+  <ul class="plain" id="hits"></ul>
+</div>
+
+<h2>캘린더에 구독해 두기</h2>
+<div class="card">
+  <p>한 번 구독하면 붐비는 날과 시간이 내 캘린더에 자동으로 들어오고, 공연 일정이 바뀌면 따라 바뀝니다. 앱을 깔거나 사이트에 다시 올 필요가 없습니다.</p>
+  <div class="row">
+    <a class="btn" id="webcal" href="olpark.ics">캘린더에 구독</a>
+    <a class="btn ghost" href="olpark.ics" download>파일로 받기 (.ics)</a>
+  </div>
+  <p class="small">구글 캘린더는 「다른 캘린더 → URL로 추가」에 아래 주소를 붙여 넣습니다.</p>
+  <p class="small" id="icsUrl" style="word-break:break-all"></p>
+</div>
+
+<h2>2025년 기록이 말해 주는 것</h2>
+<div class="grid2">
+  <div class="card"><h3>평일 — 낮은 같고, 저녁이 달라진다</h3><div id="chartWd"></div><p class="small" id="noteWd"></p></div>
+  <div class="card"><h3>주말 — 가장 차는 때는 공연 전인 오후 3~4시</h3><div id="chartWe"></div><p class="small" id="noteWe"></p></div>
+</div>
+<div class="grid2" style="margin-top:12px">
+  <div class="card"><h3>이 규칙은 얼마나 맞나</h3><div id="backtest"></div></div>
+  <div class="card"><h3>비가 오면</h3><div id="rain"></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h3>2025년에 주차 대수가 가장 많았던 날</h3><div class="scroll"><table id="top"></table></div></div>
+
+<h2>이 달력의 한계</h2>
+<div class="card"><ul id="limits" style="margin:0;padding-left:20px"></ul></div>
+
+<footer class="small">
+  <p>자료: 한국체육산업개발(주) 「올림픽공원 2025 차량입출차, 공연, 날씨정보 등 연계 데이터」(문화공공데이터광장 오픈API) · 「올림픽공원 공연정보」(올림픽공원 홈페이지 일정안내). 한국체육산업개발(주) 2026년도 공공데이터 활용 경진대회 출품작이며 기관이 운영하는 서비스가 아닙니다.</p>
+  <p>오늘 지금의 상황은 기관의 <a href="https://www.ksponco.or.kr/online/main/prediction.do">실시간 방문객 예측 서비스</a>에서 볼 수 있습니다. <span id="built"></span></p>
+</footer>
+</main>
+
+<script>
+const D=/*DATA*/null;
+const H=D.profiles.hours, P=D.profiles.types, DOW='월화수목금토일';
+const $=id=>document.getElementById(id);
+const LV=['평소와 같음','붐빔','매우 붐빔'];
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const todayIso=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const dt=iso=>{const[y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+const dow=iso=>(dt(iso).getDay()+6)%7;
+const md=iso=>{const d=dt(iso);return `${d.getMonth()+1}/${d.getDate()}(${DOW[dow(iso)]})`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const band=x=>x.busy?`${x.busy[0]}~${x.busy[1]}시`:'';
+const isWe=x=>x.type[1]==='e';
+const baseOf=x=>P[isWe(x)?'we0':'wd0'].curve;
+const quiet=x=>{ // 7~22시 가운데 평소 수준인 시간
+  const ok=H.filter((h,i)=>!x.lv[i]&&h>=7&&h<=21); if(!x.level||!ok.length) return '';
+  const runs=[];let s=ok[0],p=ok[0];
+  for(const h of ok.slice(1)){if(h!==p+1){runs.push([s,p+1]);s=h}p=h} runs.push([s,p+1]);
+  return runs.map(r=>`${r[0]}~${r[1]}시`).join(', ');
+};
+const headline=x=>x.level?`${band(x)} ${LV[x.level===2&&!x.hot?1:x.level]}`:'평소와 같습니다';
+const hotLine=x=>x.hot?` · 그 가운데 ${x.hot[0]}~${x.hot[1]}시가 가장 붐빕니다`:'';
+
+function answer(){
+  const t=D.days.find(x=>x.date===todayIso);
+  if(t){
+    $('todayCard').innerHTML=`<p class="small">오늘 ${md(t.date)}</p>
+      <p class="big">${headline(t)}</p>
+      <p><span class="tag l${t.level}">${LV[t.level]}</span> ${esc(D.types[t.type].label)}</p>
+      <p class="sub">${t.level?`평소 수준인 시간: ${quiet(t)||'없음'}${hotLine(t)}`:(t.shows.length?'공연이 있지만 주차 대수를 바꿀 규모는 아닙니다.':'큰 공연이 없는 날입니다.')}</p>`;
+  }else $('todayCard').innerHTML='<p class="big">달력 범위 밖의 날입니다</p><p class="sub">달력이 갱신되기를 기다려 주세요.</p>';
+  const next=D.days.filter(x=>x.date>=todayIso&&x.level).slice(0,5);
+  $('weekCard').innerHTML=`<p class="small">다가오는 붐비는 날</p><ul class="plain">${
+    next.map(x=>`<li><b>${md(x.date)}</b><span class="tag l${x.level}">${band(x)} ${LV[x.level]}</span><span class="small">${esc(x.shows[0]?x.shows[0].title:'')}</span></li>`).join('')
+    ||'<li>당분간 없습니다</li>'}</ul>`;
+}
+
+function calendar(){
+  let h=[...DOW].map(c=>`<div class="dow">${c}</div>`).join(''),mon='';
+  D.days.forEach((x,i)=>{
+    if(dow(x.date)===0){const d=dt(x.date); d.setDate(d.getDate()+3); const lab=`${d.getFullYear()}년 ${d.getMonth()+1}월`; if(lab!==mon){mon=lab;h+=`<div class="month">${lab}</div>`}}
+    const cls=['cell','l'+x.level,x.date<todayIso?'past':'',x.date===todayIso?'today':''].join(' ');
+    h+=`<button type="button" class="${cls}" data-i="${i}" aria-label="${md(x.date)} ${LV[x.level]} ${band(x)}">
+      <span class="d">${+x.date.slice(8)===1?(+x.date.slice(5,7))+'/1':+x.date.slice(8)}${x.holiday?' '+esc(x.holiday):''}</span><span class="t">${x.level?band(x):''}</span></button>`;
+  });
+  $('cal').innerHTML=h;
+  $('cal').addEventListener('click',e=>{const b=e.target.closest('.cell'); if(b) detail(+b.dataset.i)});
+}
+
+function chart(series,opt={}){
+  const W=440,Ht=200,L=38,R=8,T=10,B=24,max=opt.max||4000,step=(W-L-R)/(H.length-1);
+  const x=i=>L+i*step, y=v=>T+(1-v/max)*(Ht-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(opt.label||'시간대별 주차 대수')}">`;
+  if(opt.shade) opt.shade.forEach((lv,i)=>{if(lv) s+=`<rect x="${Math.max(L,x(i)-step/2)}" y="${T}" width="${step}" height="${Ht-T-B}" fill="var(--${lv===2?'red':'amber'}-bg)"/>`});
+  for(let v=0;v<=max;v+=1000) s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text class="axis" x="${L-5}" y="${y(v)+4}" text-anchor="end">${v?v/1000+'천':'0'}</text>`;
+  H.forEach((h,i)=>{if(h%3===0) s+=`<text class="axis" x="${x(i)}" y="${Ht-7}" text-anchor="middle">${h}시</text>`});
+  series.forEach(se=>{
+    const pts=se.v.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(' ');
+    s+=`<polyline points="${pts}" fill="none" stroke="var(--${se.c})" stroke-width="${se.w||2.2}" ${se.dash?'stroke-dasharray="4 4"':''} stroke-linejoin="round"/>`;
+  });
+  s+='</svg><div class="legend small">'+series.map(se=>`<span><svg width="22" height="8" style="display:inline;width:22px;vertical-align:middle"><line x1="0" x2="22" y1="4" y2="4" stroke="var(--${se.c})" stroke-width="2.5" ${se.dash?'stroke-dasharray="4 3"':''}/></svg> ${esc(se.n)}</span>`).join('')+'</div>';
+  return s;
+}
+
+function detail(i){
+  const x=D.days[i];
+  document.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'));
+  const c=document.querySelector(`.cell[data-i="${i}"]`); if(c) c.classList.add('sel');
+  const cur=P[x.type].curve, base=baseOf(x);
+  $('detail').innerHTML=`<p class="small">${md(x.date)}${x.holiday?' · '+esc(x.holiday):''} · ${esc(D.types[x.type].label)} (2025년 같은 유형 ${P[x.type].n}일의 중앙값)</p>
+    <p class="big">${headline(x)}</p>
+    ${x.level?`<p>평소 수준인 시간: <b>${quiet(x)||'없음'}</b>${hotLine(x)} · 가장 찰 때 약 ${fmt(x.peak)}대</p>`:''}
+    ${chart([{n:isWe(x)?'보통 주말':'평소 평일',v:base,c:'base',dash:1},{n:'이 날 예상',v:cur,c:x.level===2?'red':x.level?'amber':'green',w:2.8}],{shade:x.lv,label:md(x.date)+' 시간대별 예상 주차 대수'})}
+    <h3 style="margin-top:12px">이 날 공연 ${x.shows.length}건 · 예상 관객 약 ${fmt(x.aud)}명</h3>
+    <ul class="plain">${x.shows.map(s=>`<li><b>${esc(s.title)}</b><span class="small">${esc(s.plc)}${s.tm?' · '+esc(s.tm):''}</span></li>`).join('')||'<li class="sub">등록된 공연이 없습니다</li>'}</ul>`;
+}
+
+function mine(){
+  $('dows').innerHTML=[...DOW].map((c,i)=>`<label><input type="checkbox" value="${i}" ${i===4?'checked':''}><span>${c}</span></label>`).join('');
+  const opt=sel=>H.concat([24]).map(h=>`<option value="${h}" ${h===sel?'selected':''}>${h}시</option>`).join('');
+  $('from').innerHTML=opt(19); $('to').innerHTML=opt(21);
+  const hits=()=>{
+    const ds=[...document.querySelectorAll('#dows input:checked')].map(i=>+i.value), a=+$('from').value, b=+$('to').value;
+    return D.days.filter(x=>x.date>=todayIso&&ds.includes(dow(x.date))).map(x=>{
+      const lv=Math.max(0,...H.map((h,i)=>h>=a&&h<b?x.lv[i]:0)); return {x,lv,a,b};
+    }).filter(r=>r.lv);
+  };
+  const draw=()=>{const r=hits();
+    $('hits').innerHTML=r.length?r.map(({x,lv})=>`<li><b>${md(x.date)}</b><span class="tag l${lv}">${LV[lv]}</span><span class="small">${esc(x.shows[0]?x.shows[0].title:'')} · 평소 수준인 시간 ${quiet(x)||'없음'}</span></li>`).join('')
+      :'<li class="sub">고른 시간에 겹치는 날이 없습니다</li>'};
+  ['dows','from','to'].forEach(id=>$(id).addEventListener('change',draw)); draw();
+  $('mine').addEventListener('click',()=>{
+    const r=hits(); if(!r.length) return;
+    const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//olpark-calendar//KO','X-WR-CALNAME:올림픽공원 내 시간 주차 알림'];
+    r.forEach(({x,lv,a,b})=>{const d=x.date.replace(/-/g,'');
+      L.push('BEGIN:VEVENT',`UID:olpark-mine-${d}-${a}@olpark-calendar`,`DTSTAMP:${st}`,`DTSTART;TZID=Asia/Seoul:${d}T${pad(a)}0000`,`DTEND;TZID=Asia/Seoul:${d}T${b>=24?'235900':pad(b)+'0000'}`,
+        `SUMMARY:올림픽공원 주차 ${LV[lv]} — 여유 있게 출발`,`DESCRIPTION:${(x.shows[0]?x.shows[0].title:'').replace(/[,;\\]/g,' ')} 공연과 겹칩니다. 평소 수준인 시간 ${quiet(x).replace(/,/g,' ·')||'없음'}`,'END:VEVENT')});
+    L.push('END:VCALENDAR');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'})); a.download='olpark-my-time.ics'; a.click();
+  });
+}
+
+function evidence(){
+  const B=D.profiles.backtest, R=D.profiles.rain, at=(t,h)=>P[t].curve[H.indexOf(h)];
+  $('chartWd').innerHTML=chart([{n:`평소 평일 (${P.wd0.n}일)`,v:P.wd0.curve,c:'base',dash:1},{n:`중간 공연 (${P.wd1.n}일)`,v:P.wd1.curve,c:'amber'},{n:`큰 공연 (${P.wd2.n}일)`,v:P.wd2.curve,c:'red'}],{label:'평일 유형별 시간대 주차 대수'});
+  $('noteWd').textContent=`저녁 7시 기준 평소 ${fmt(at('wd0',19))}대 → 중간 공연 날 ${fmt(at('wd1',19))}대 → 큰 공연 날 ${fmt(at('wd2',19))}대. 오전 10시는 세 유형이 ${fmt(Math.min(at('wd0',10),at('wd1',10),at('wd2',10)))}~${fmt(Math.max(at('wd0',10),at('wd1',10),at('wd2',10)))}대로 비슷합니다. 큰 공연 평일은 ${P.wd2.n}일뿐이라 어림으로 봐야 합니다.`;
+  $('chartWe').innerHTML=chart([{n:`보통 주말 (${P.we0.n}일)`,v:P.we0.curve,c:'base',dash:1},{n:`큰 공연 주말 (${P.we1.n}일)`,v:P.we1.curve,c:'red'}],{label:'주말 유형별 시간대 주차 대수'});
+  const pk=D.profiles.peak_hour_weekend.filter(a=>a[0]===15||a[0]===16).reduce((s,a)=>s+a[1],0);
+  $('noteWe').textContent=`오후 4시 기준 보통 주말 ${fmt(at('we0',16))}대 → 큰 공연 주말 ${fmt(at('we1',16))}대. 주말 ${P.we0.n+P.we1.n}일 가운데 ${pk}일은 하루 최고가 오후 3~4시였습니다. 공연은 대개 오후 5~7시에 시작합니다.`;
+  $('backtest').innerHTML=`<p>2025년 ${B.n}일을 하루씩 빼놓고, 나머지 날로 그날 붐비는 시간대(평일 17~21시, 주말 13~17시)의 평균 주차 대수를 맞혀 봤습니다.</p>
+    <table><tr><th></th><th class="r">요일만 볼 때</th><th class="r">공연 규모도 볼 때</th></tr>
+    <tr><td>전체 ${B.n}일 평균 오차</td><td class="r">${fmt(B.mae_base)}대</td><td class="r"><b>${fmt(B.mae_model)}대</b></td></tr>
+    <tr><td>공연으로 붐빈 ${B.n_showdays}일</td><td class="r">${fmt(B.mae_base_showdays)}대</td><td class="r"><b>${fmt(B.mae_model_showdays)}대</b></td></tr></table>
+    <p class="small">공연으로 붐빈 날의 오차가 ${Math.round((1-B.mae_model_showdays/B.mae_base_showdays)*100)}% 줄지만 여전히 ${fmt(B.mae_model_showdays)}대쯤 틀립니다. 그래서 대수를 맞히려 하지 않고 세 단계로만 표시합니다.</p>`;
+  $('rain').innerHTML=`<table><tr><th></th><th class="r">맑은 날</th><th class="r">비 5mm 넘는 날</th></tr>
+    <tr><td>평일 하루 최고</td><td class="r">${fmt(R.wd_dry)}대</td><td class="r">${fmt(R.wd_rain)}대 (${R.n_wd_rain}일)</td></tr>
+    <tr><td>주말 하루 최고</td><td class="r">${fmt(R.we_dry)}대</td><td class="r">${fmt(R.we_rain)}대 (${R.n_we_rain}일)</td></tr></table>
+    <p class="small">평일은 비가 와도 그대로이고, 주말은 ${Math.round((1-R.we_rain/R.we_dry)*100)}%쯤 적습니다. 비 온 주말이 ${R.n_we_rain}일뿐이라 달력 계산에는 넣지 않았습니다.</p>`;
+  $('top').innerHTML='<tr><th>날짜</th><th class="r">최고 대수</th><th class="r">시각</th><th class="r">관객</th><th>공연</th></tr>'+
+    D.profiles.top.map(t=>`<tr><td>${md(t.date)}</td><td class="r">${fmt(t.peak)}</td><td class="r">${t.peak_h}시</td><td class="r">${fmt(t.aud)}</td><td>${esc(t.show)}</td></tr>`).join('');
+  $('limits').innerHTML=[
+    `2025년 한 해 기록만 썼습니다. 데이터에 있는 ${D.profiles.days_all}일 가운데 ${D.profiles.days_used}일을 쓰고 ${D.profiles.days_all-D.profiles.days_used}일은 뺐습니다 — ${Object.entries(D.profiles.dropped).map(([k,v])=>`${k} ${v}일`).join(', ')}.`,
+    '「주차 대수」가 전체 주차장의 몇 %인지는 알 수 없습니다(전체 면수가 데이터에 없습니다). 그래서 「만차」라고 하지 않고, 평소 같은 요일 · 같은 시각과 견주어 말합니다.',
+    '앞으로의 공연 관객 수는 공연장 규모로 어림했습니다(KSPO DOME 10,500 · 핸드볼경기장 5,000 · 올림픽홀 2,700 · 우리금융아트홀 1,000 등). 실제 예매 수와 다를 수 있습니다.',
+    '장기 공연은 기간 안의 모든 날에 공연이 있는 것으로 계산합니다. 규모가 작아 결과에는 거의 영향이 없습니다.',
+    '명절 연휴와 8~9월은 근거로 쓸 기록이 없어 평소 규칙을 그대로 적용했습니다.'
+  ].map(t=>`<li>${t}</li>`).join('');
+  $('built').textContent=`마지막 갱신 ${D.built}.`;
+}
+
+answer(); calendar(); mine(); evidence();
+const first=D.days.findIndex(x=>x.date>=todayIso&&x.level); detail(first>=0?first:Math.max(0,D.days.findIndex(x=>x.date===todayIso)));
+const abs=new URL('olpark.ics',location.href).href; $('icsUrl').textContent=abs;
+if(location.protocol.startsWith('http')) $('webcal').href=abs.replace(/^https?:/,'webcal:');
+</script>
+</body>
+</html>

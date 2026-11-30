@@ -1,0 +1,22 @@
+name: refresh
+on:
+  schedule:
+    - cron: "10 21 * * *"   # 매일 06:10 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/build.py
+      - run: |
+          git config user.name "olpark-calendar"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || git commit -m "달력 갱신"
+          git push
