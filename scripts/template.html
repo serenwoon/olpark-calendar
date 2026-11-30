@@ -11,7 +11,7 @@
   --green:#2f6b4f;--green-bg:#e3efe6;--amber:#9a5f06;--amber-bg:#fbe9c6;--red:#b3361f;--red-bg:#f8d5cc;
   --base:#9aa39c;--focus:#2f6b4f;--on-btn:#fff;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --bg:#141a17;--card:#1c2420;--ink:#e9eee9;--sub:#a3b0a8;--line:#33403a;
   --green:#7fc5a0;--green-bg:#213a2e;--amber:#f0b24a;--amber-bg:#4a3511;--red:#ff8d75;--red-bg:#532118;
   --base:#6d7a72;--focus:#7fc5a0;--on-btn:#10201a;
@@ -136,6 +136,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
 </main>
 
 <script>
+if(location.search.includes('light')) document.documentElement.dataset.theme='light';
 const D=/*DATA*/null;
 const H=D.profiles.hours, P=D.profiles.types, DOW='월화수목금토일';
 const $=id=>document.getElementById(id);
@@ -183,7 +184,7 @@ function calendar(){
       <span class="d">${+x.date.slice(8)===1?(+x.date.slice(5,7))+'/1':+x.date.slice(8)}${x.holiday?' '+esc(x.holiday):''}</span><span class="t">${x.level?band(x):''}</span></button>`;
   });
   $('cal').innerHTML=h;
-  $('cal').addEventListener('click',e=>{const b=e.target.closest('.cell'); if(b) detail(+b.dataset.i)});
+  $('cal').addEventListener('click',e=>{const b=e.target.closest('.cell'); if(b){detail(+b.dataset.i); $('detail').scrollIntoView({behavior:'smooth',block:'nearest'})}});
 }
 
 function chart(series,opt={}){
