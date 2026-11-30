@@ -34,11 +34,16 @@ def add_inline(par, text, size=10.5, bold=False):
             set_font(par.add_run(part), size=size, bold=bold or i % 2 == 1)
 
 
+COMPACT = False  # 요약서는 한 장에 들어가야 해서 조금 촘촘하게 짠다
+
+
 def para(doc, text="", size=10.5, bold=False, indent=0, before=0, after=3):
     p = doc.add_paragraph()
+    if COMPACT:
+        size, before, after = (10 if size == 10.5 else size - 1), before * 0.5, min(after, 2)
     p.paragraph_format.space_before = Pt(before)
     p.paragraph_format.space_after = Pt(after)
-    p.paragraph_format.line_spacing = 1.25
+    p.paragraph_format.line_spacing = 1.12 if COMPACT else 1.25
     if indent:
         p.paragraph_format.left_indent = Cm(indent)
     add_inline(p, text, size, bold)
@@ -72,7 +77,8 @@ def main(src, imgdir, out):
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
     sec.left_margin = sec.right_margin = Cm(2)
     sec.top_margin = sec.bottom_margin = Cm(1.8)
-    para(doc, "2026년도 공공데이터 활용 경진대회", 11, after=0)
+    para(doc, "2026년도 공공데이터 활용 경진대회 기획서", 15, True, after=6)
+    global COMPACT
     first_h1 = True
     i = 0
     while i < len(lines):
@@ -80,8 +86,10 @@ def main(src, imgdir, out):
         if ln.startswith("# "):
             if not first_h1:
                 doc.paragraphs[-1].add_run().add_break(WD_BREAK.PAGE)
+            COMPACT = first_h1
             first_h1 = False
-            para(doc, ln[2:], 17, True, before=2, after=8)
+            head = {"기획 요약서 (1장)": "○ 기획 요약서 (1장 이내)", "상세 기획서 (10장 이내)": "○ 상세 기획서 (10장 이내)"}.get(ln[2:].strip(), ln[2:])
+            para(doc, head, 14, True, before=2, after=8)
         elif ln.startswith("## "):
             para(doc, ln[3:], 13.5, True, before=10, after=4)
         elif ln.startswith("### "):
