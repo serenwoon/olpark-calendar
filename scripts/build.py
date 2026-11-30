@@ -215,7 +215,7 @@ def ics(days, stamp):
         desc = desc.replace("\\", "").replace(",", "\\,").replace(";", "\\;")
         L += ["BEGIN:VEVENT", f"UID:olpark-{d}@olpark-calendar", f"DTSTAMP:{stamp}",
               f"DTSTART;TZID=Asia/Seoul:{d}T{a:02d}0000", f"DTEND;TZID=Asia/Seoul:{d2}T{b % 24:02d}0000",
-              f"SUMMARY:올림픽공원 주차 {word} {a}~{b}시", f"DESCRIPTION:{desc}", "TRANSP:TRANSPARENT", "END:VEVENT"]
+              f"SUMMARY:올림픽공원 주차 붐빔 {a}~{b}시" + (f" ({x['hot'][0]}~{x['hot'][1]}시 매우 붐빔)" if x["hot"] else ""), f"DESCRIPTION:{desc}", "TRANSP:TRANSPARENT", "END:VEVENT"]
     L.append("END:VCALENDAR")
     return "\r\n".join(L) + "\r\n"
 

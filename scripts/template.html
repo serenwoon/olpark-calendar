@@ -158,8 +158,10 @@ const quiet=x=>{ // 7~22시 가운데 평소 수준인 시간
   for(const h of ok.slice(1)){if(h!==p+1){runs.push([s,p+1]);s=h}p=h} runs.push([s,p+1]);
   return runs.map(r=>`${r[0]}~${r[1]}시`).join(', ');
 };
-const headline=x=>x.level?`${band(x)} ${LV[x.level===2&&!x.hot?1:x.level]}`:'평소와 같습니다';
-const hotLine=x=>x.hot?` · 그 가운데 ${x.hot[0]}~${x.hot[1]}시가 가장 붐빕니다`:'';
+const hot=x=>x.hot?`${x.hot[0]}~${x.hot[1]}시`:'';
+const headline=x=>!x.level?'평소와 같습니다':x.hot?`${band(x)} 붐빔 · ${hot(x)} 매우 붐빔`:`${band(x)} 붐빔`;
+const tagText=x=>x.hot?`${hot(x)} 매우 붐빔`:`${band(x)} 붐빔`;
+const hotLine=x=>'';
 
 function answer(){
   const t=D.days.find(x=>x.date===todayIso);
@@ -171,7 +173,7 @@ function answer(){
   }else $('todayCard').innerHTML='<p class="big">달력 범위 밖의 날입니다</p><p class="sub">달력이 갱신되기를 기다려 주세요.</p>';
   const next=D.days.filter(x=>x.date>=todayIso&&x.level).slice(0,5);
   $('weekCard').innerHTML=`<p class="small">다가오는 붐비는 날</p><ul class="plain">${
-    next.map(x=>`<li><b>${md(x.date)}</b><span class="tag l${x.level}">${band(x)} ${LV[x.level]}</span><span class="small">${esc(x.shows[0]?x.shows[0].title:'')}</span></li>`).join('')
+    next.map(x=>`<li><b>${md(x.date)}</b><span class="tag l${x.level}">${tagText(x)}</span><span class="small">${esc(x.shows[0]?x.shows[0].title:'')}</span></li>`).join('')
     ||'<li>당분간 없습니다</li>'}</ul>`;
 }
 
