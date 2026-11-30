@@ -115,6 +115,14 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
   <p class="small" id="icsUrl" style="word-break:break-all"></p>
 </div>
 
+<h2>대관 담당자용 — 공연을 하나 더 얹으면</h2>
+<p class="sub">날짜를 고르고 공연장을 얹어 보면, 이미 잡힌 공연과 합쳐 그날 주차 단계가 어떻게 바뀌는지 미리 볼 수 있습니다. 일정을 정하기 전에 쓰는 계산기입니다.</p>
+<div class="card">
+  <div class="row"><select id="wfDate" aria-label="날짜"></select><span>에</span></div>
+  <div class="row"><div class="chips" id="wfVenues"></div></div>
+  <div id="wfOut"></div>
+</div>
+
 <h2>2025년 기록이 말해 주는 것</h2>
 <div class="grid2">
   <div class="card"><h3>평일 — 낮은 같고, 저녁이 달라진다</h3><div id="chartWd"></div><p class="small" id="noteWd"></p></div>
@@ -243,6 +251,32 @@ function mine(){
   });
 }
 
+function whatif(){
+  const typeOf=(we,aud)=>we?(aud>=15000?'we1':'we0'):(aud>=15000?'wd2':aud>=5000?'wd1':'wd0');
+  const sim=(x,add)=>{
+    const we=isWe(x), t=typeOf(we,x.aud+add), cur=P[t].curve, base=P[we?'we0':'wd0'].curve;
+    const lv=cur.map((v,i)=>(v==null||v<1500||v/base[i]<1.2)?0:(v>=2500?2:1));
+    const b=H.filter((h,i)=>lv[i]), h2=H.filter((h,i)=>lv[i]===2);
+    return {date:x.date,type:t,aud:x.aud+add,level:Math.max(...lv),lv,busy:b.length?[b[0],b[b.length-1]+1]:null,hot:h2.length?[h2[0],h2[h2.length-1]+1]:null,peak:Math.max(...cur.filter(v=>v!=null))};
+  };
+  const days=D.days.filter(x=>x.date>=todayIso);
+  $('wfDate').innerHTML=days.map(x=>`<option value="${x.date}">${md(x.date)}${x.holiday?' '+esc(x.holiday):''} · 지금 ${x.shows.length}건</option>`).join('');
+  const pre=days.find(x=>x.type==='wd1'); if(pre) $('wfDate').value=pre.date;
+  $('wfVenues').innerHTML=D.venues.map((v,i)=>`<label><input type="checkbox" value="${v[1]}" ${i===1?'checked':''}><span>${esc(v[0])} +${fmt(v[1])}명</span></label>`).join('');
+  const draw=()=>{
+    const x=days.find(d=>d.date===$('wfDate').value), add=[...document.querySelectorAll('#wfVenues input:checked')].reduce((s,i)=>s+ +i.value,0);
+    const a=sim(x,0), b=sim(x,add), up=b.level>a.level||(b.busy&&a.busy&&(b.busy[1]-b.busy[0])>(a.busy[1]-a.busy[0]));
+    const alt=days.filter(d=>d.date!==x.date&&isWe(d)===isWe(x)&&Math.abs((dt(d.date)-dt(x.date))/864e5)<=21).map(d=>sim(d,add)).filter(r=>r.level<b.level).sort((m,n)=>Math.abs(dt(m.date)-dt(x.date))-Math.abs(dt(n.date)-dt(x.date))).slice(0,4).sort((m,n)=>m.date<n.date?-1:1);
+    $('wfOut').innerHTML=`<table><tr><th></th><th>예상 관객</th><th>날 유형</th><th>주차 단계</th></tr>
+      <tr><td>지금 일정</td><td>약 ${fmt(a.aud)}명</td><td>${esc(D.types[a.type].label)}</td><td><span class="tag l${a.level}">${a.level?tagText(a):'평소와 같음'}</span></td></tr>
+      <tr><td><b>얹은 뒤</b></td><td>약 ${fmt(b.aud)}명</td><td>${esc(D.types[b.type].label)}</td><td><span class="tag l${b.level}">${b.level?headline(b):'평소와 같음'}</span></td></tr></table>
+      <p><b>${!add?'공연장을 골라 보세요.':up?'주차 단계가 올라갑니다.':'주차 단계는 그대로입니다.'}</b> ${add&&up&&alt.length?`같은 공연을 얹어도 단계가 더 낮은 가까운 날: ${alt.map(r=>`${md(r.date)}(${r.level?LV[r.level]:'평소'})`).join(', ')}`:''}</p>
+      ${chart([{n:'지금 일정',v:P[a.type].curve,c:'base',dash:1},{n:'얹은 뒤',v:P[b.type].curve,c:b.level===2?'red':b.level?'amber':'green',w:2.8}],{shade:b.lv,label:'공연을 얹기 전과 뒤의 시간대별 예상 주차 대수'})}
+      <p class="small">2025년에 같은 유형이었던 날 ${P[b.type].n}일의 중앙값입니다. 관객 수는 공연장 규모로 어림한 값이고, 유형이 바뀌는 경계(평일 5천 · 1만5천 명, 주말 1만5천 명)를 넘을 때만 결과가 달라집니다.</p>`;
+  };
+  ['wfDate','wfVenues'].forEach(id=>$(id).addEventListener('change',draw)); draw();
+}
+
 function evidence(){
   const B=D.profiles.backtest, R=D.profiles.rain, at=(t,h)=>P[t].curve[H.indexOf(h)];
   $('chartWd').innerHTML=chart([{n:`평소 평일 (${P.wd0.n}일)`,v:P.wd0.curve,c:'base',dash:1},{n:`중간 공연 (${P.wd1.n}일)`,v:P.wd1.curve,c:'amber'},{n:`큰 공연 (${P.wd2.n}일)`,v:P.wd2.curve,c:'red'}],{label:'평일 유형별 시간대 주차 대수'});
@@ -271,7 +305,7 @@ function evidence(){
   $('built').textContent=`마지막 갱신 ${D.built}.`;
 }
 
-answer(); calendar(); mine(); evidence();
+answer(); calendar(); mine(); whatif(); evidence();
 const first=D.days.findIndex(x=>x.date>=todayIso&&x.level); detail(first>=0?first:Math.max(0,D.days.findIndex(x=>x.date===todayIso)));
 const abs=new URL('olpark.ics',location.href).href; $('icsUrl').textContent=abs;
 if(location.protocol.startsWith('http')) $('webcal').href=abs.replace(/^https?:/,'webcal:');
