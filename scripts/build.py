@@ -245,12 +245,12 @@ def ics(days, stamp):
         if x["level"]:
             a, b = x["busy"]
             summary = f"올림픽공원 주차 붐빔 {a}~{b}시" + (f" ({x['hot'][0]}~{x['hot'][1]}시 매우 붐빔)" if x["hot"] else "")
-            desc = ("2025년 같은 유형의 날 기준으로 평소 그 시각보다 주차 대수가 20% 넘게 많은 시간대입니다. "
-                    + ("매우 붐빔 시간에는 대중교통을 권합니다. " if x["hot"] else "여유 있게 출발하세요. ") + f"공연: {names}")
+            desc = ("2025년 같은 유형의 날을 기준으로, 평소 그 시각보다 주차 대수가 20% 넘게 많은 시간대입니다. "
+                    + ("매우 붐비는 시간에는 대중교통을 권합니다. " if x["hot"] else "여유 있게 출발하세요. ") + f"공연: {names}")
         else:
             a, b = 13, 18
             summary = "올림픽공원 큰 공연 있는 주말 — 오후에 붐빌 수 있음"
-            desc = f"예상은 보통 주말 수준이지만 큰 공연장 공연이 있습니다. 2025년에는 이런 주말 가운데 일부가 매우 붐볐습니다. 공연: {names}"
+            desc = f"예상은 보통 주말 수준이지만 큰 공연장에 공연이 있는 날입니다. 주말은 대개 오후 3~4시에 가장 붐빕니다. 공연: {names}"
         d2 = d if b < 24 else (dt.date.fromisoformat(x["date"]) + dt.timedelta(days=1)).strftime("%Y%m%d")
         L += ["BEGIN:VEVENT", f"UID:olpark-{d}@olpark-calendar", f"DTSTAMP:{stamp}",
               f"DTSTART;TZID=Asia/Seoul:{d}T{a:02d}0000", f"DTEND;TZID=Asia/Seoul:{d2}T{b % 24:02d}0000",
